@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snack Restaurant Le Délice | Tarfaya</title>
+    <style>
+        /* ================= VARIABLES & RESET ================= */
+        :root {
+            --primary: #ff4d00;
+            --primary-hover: #ff6600;
+            --dark: #0f0f11;
+            --darker: #0a0a0b;
+            --glass-bg: rgba(25, 25, 28, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --radius-lg: 20px;
+            --radius-sm: 10px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            cursor: none; /* Hide default cursor for custom cursor */
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--darker);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* ================= CUSTOM CURSOR ================= */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255, 77, 0, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* ================= SCROLL PROGRESS ================= */
+        #scroll-progress {
+            position: fixed;
+            top: 0; left: 0;
+            width: 0%; height: 4px;
+            background: linear-gradient(90deg, #ff4d00, #ff8c00);
+            z-index: 10000;
+            transition: width 0.1s;
+        }
+
+        /* ================= NAVIGATION ================= */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: var(--transition);
+            background: transparent;
+        }
+        nav.scrolled {
+            background: rgba(15, 15, 17, 0.9);
+            backdrop-filter: blur(15px);
+            padding: 15px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo span { color: var(--primary); }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            padding: 5px 0;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ================= HERO SECTION ================= */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=2000&auto=format&fit=crop') center/cover;
+            z-index: -2;
+            transform: translateZ(0); /* Parallax fix */
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(10,10,11,0.3), var(--darker));
+            z-index: -1;
+        }
+        .hero-content {
+            max-width: 800px;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUpFade 1s forwards 0.5s;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .typewriter {
+            font-size: 1.5rem;
+            color: var(--primary);
+            min-height: 35px;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: 0 10px 20px rgba(255, 77, 0, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(255, 77, 0, 0.5);
+        }
+        /* Ripple Effect */
+        .btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+
+        /* ================= MENU SECTION ================= */
+        .menu-section {
+            padding: 100px 5%;
+            position: relative;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px; height: 3px;
+            background: var(--primary);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 50px;
+        }
+        .filter-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 10px 25px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(255, 77, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Grid & Cards */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        .menu-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.1s, box-shadow 0.3s;
+            transform-style: preserve-3d;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        .menu-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .menu-card:hover {
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border-color: rgba(255, 77, 0, 0.3);
+        }
+        .card-img {
+            width: 100%;
+            height: 200px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            position: relative;
+            transform: translateZ(30px); /* 3D effect */
+        }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+            filter: blur(5px); /* Blur to clear effect */
+        }
+        .card-img img.loaded {
+            filter: blur(0);
+        }
+        .menu-card:hover .card-img img {
+            transform: scale(1.1);
+        }
+        .card-img::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .menu-card:hover .card-img::after { opacity: 1; }
+        .card-info {
+            padding: 20px 5px 5px;
+            text-align: center;
+            transform: translateZ(20px); /* 3D effect */
+        }
+        .card-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            padding: 50px 20px;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 50px;
+        }
+        .contact-info p {
+            margin: 10px 0;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        .contact-info span { color: var(--primary); }
+
+        /* ================= ANIMATIONS ================= */
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes rippleAnim {
+            to { transform: scale(4); opacity: 0; }
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 77, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 77, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 77, 0, 0); }
+        }
+
+        /* ================= RESPONSIVE ================= */
+        .mobile-menu-btn { display: none; }
+        @media (max-width: 768px) {
+            nav { padding: 20px; }
+            nav.scrolled { padding: 15px 20px; }
+            .nav-links {
+                position: fixed;
+                top: 0; right: -100%;
+                width: 70%; height: 100vh;
+                background: rgba(10, 10, 11, 0.95);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: var(--transition);
+            }
+            .nav-links.active { right: 0; }
+            .mobile-menu-btn {
+                display: block;
+                background: none; border: none;
+                color: white; font-size: 24px;
+                z-index: 1001;
+            }
+            .hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="scroll-progress"></div>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <nav id="navbar">
+        <a href="#" class="logo">🍴 Le <span>Délice</span></a>
+        <div class="nav-links" id="nav-links">
+            <a href="#home">Accueil</a>
+            <a href="#menu">Menu</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-bg" id="parallax-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Snack Restaurant<br>Le Délice</h1>
+            <div class="typewriter" id="typewriter"></div>
+            <p style="margin-bottom: 30px; color: var(--text-muted); font-size: 1.1rem;">Tarfaya, Maroc | Fast Food & Plats Locaux</p>
+            <a href="#menu" class="btn" id="cta-btn">Voir Le Menu</a>
+        </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+        <h2 class="section-title">Notre Menu</h2>
+        
+        <div class="filters" id="filters">
+            <button class="filter-btn active" data-filter="all">TOUT</button>
+            <button class="filter-btn" data-filter="plat">PLAT</button>
+            <button class="filter-btn" data-filter="tacos">TACOS</button>
+            <button class="filter-btn" data-filter="salade">SALADE</button>
+            <button class="filter-btn" data-filter="cosamia">COSAMIA</button>
+            <button class="filter-btn" data-filter="sandwich">SANDWICH</button>
+            <button class="filter-btn" data-filter="pizza">PIZZA</button>
+            <button class="filter-btn" data-filter="burger">BURGER</button>
+            <button class="filter-btn" data-filter="special">SPÉCIAL</button>
+        </div>
+
+        <div class="menu-grid" id="menu-grid">
+            </div>
+    </section>
+
+    <footer id="contact">
+        <h2 style="margin-bottom: 20px;">Snack Restaurant Le Délice</h2>
+        <div class="contact-info">
+            <p>📍 Tarfaya, Morocco</p>
+            <p>📞 <span>+212 655 628 685</span></p>
+            <p style="margin-top: 30px; font-size: 0.9rem; color: #666;">© 2026 Le Délice. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ================= MENU DATA =================
+        const menuData = [
+            { category: 'plat', name: 'Un quart de poulet', img: 'https://i.postimg.cc/tRnnhyz8/cuisses-de-poulet-a-la-portugaise.jpg' },
+            { category: 'plat', name: 'Un demi poulet', img: 'https://i.postimg.cc/ZRvHRStF/e1f6f1866aa0a6e03ddca1142299eb11.jpg' },
+            { category: 'plat', name: 'Poulet entier', img: 'https://i.postimg.cc/15mF7QCW/ba99189c664b0fcb00096921f3058fe7.jpg' },
+            { category: 'plat', name: 'Plat viande hachée', img: 'https://i.postimg.cc/d1QvP4bM/bfa79fb03b876fcae15d25027092e416.jpg' },
+            { category: 'plat', name: 'Plat dinde', img: 'https://i.postimg.cc/xjhrtfTp/b010a3bb5961a0e06c7fbff488b1d552.jpg' },
+            { category: 'plat', name: 'Plat escalope', img: 'https://i.postimg.cc/7ZMkZMB3/c59da2f6826be3799d71c69a55f0b642.jpg' },
+            { category: 'plat', name: 'Plat saucisse', img: 'https://i.postimg.cc/rwpBqXrw/6fab3c2b72b27380e1af24692888c5ee.jpg' },
+            { category: 'plat', name: 'Plat mixte', img: 'https://i.postimg.cc/T2gWfh8V/7a6520ae4d2b8386aca14962aaa851c5.jpg' },
+            
+            { category: 'tacos', name: 'Tacos dinde', img: 'https://i.postimg.cc/5tzfLYSw/8a427b668f2374794d5c965ce8f8ab84.jpg' },
+            { category: 'tacos', name: 'Tacos viande hachée', img: 'https://i.postimg.cc/KvVXfcjh/54fe0cac26c292cab77fd077dd5cf7bb.jpg' },
+            { category: 'tacos', name: 'Tacos escalope', img: 'https://i.postimg.cc/g2kDx3dg/56dc2bc7b8cdcb8cd940264003179a90.jpg' },
+            { category: 'tacos', name: 'Tacos mixte', img: 'https://i.postimg.cc/qq1NShYF/7c16ad2874bff5b81c70eba85695942d.jpg' },
+            { category: 'tacos', name: 'Tacos charcuterie', img: 'https://i.postimg.cc/vBNRKGh8/15724c6ae1cb8007a5837feb73073c8e.jpg' },
+            
+            { category: 'salade', name: 'Salade marocaine', img: 'https://i.postimg.cc/tC1ZNbtc/salade-marocaine-vegetarienne-640x480-1.jpg' },
+            { category: 'salade', name: 'Salade niçoise', img: 'https://i.postimg.cc/Yqk9f3vT/bf0052b6e6b41589ea24690cdee5d9b0.jpg' },
+            { category: 'salade', name: 'Salade de chef', img: 'https://i.postimg.cc/ncRJjYB2/3714760464ae47708edb4e60559867df.jpg' },
+            
+            { category: 'cosamia', name: 'Cosamia poulet', img: 'https://i.postimg.cc/2yNxYFhN/02726ff131ba00c262f4be0201e2e948.jpg' },
+            { category: 'cosamia', name: 'Cosamia viande hachée', img: 'https://i.postimg.cc/2yNxYFhN/02726ff131ba00c262f4be0201e2e948.jpg' },
+            { category: 'cosamia', name: 'Cosamia mixte', img: 'https://i.postimg.cc/HL7sffmg/In-Shot-20260219-142010797.jpg' },
+            { category: 'cosamia', name: 'Cosamia charcuterie', img: 'https://i.postimg.cc/pTRbq7X4/In-Shot-20260219-142159962.jpg' },
+            
+            { category: 'sandwich', name: 'Sandwich saucisse', img: 'https://i.postimg.cc/PqPscZmQ/6bcaa7b9c933da8ed954d924e2398706.jpg' },
+            { category: 'sandwich', name: 'Sandwich poulet', img: 'https://i.postimg.cc/NMXFHLf3/3e0515b662fad4afcc7392c6a107daad.jpg' },
+            { category: 'sandwich', name: 'Sandwich escalope', img: 'https://i.postimg.cc/MpXWBXsx/In-Shot-20260219-162338831.jpg' },
+            { category: 'sandwich', name: 'Sandwich viande hachée', img: 'https://i.postimg.cc/cJNbSbtp/In-Shot-20260219-162605694.jpg' },
+            { category: 'sandwich', name: 'Sandwich thon', img: 'https://i.postimg.cc/J0cbjpzR/6988d0b8c7e799817229c895c2b4604a.jpg' },
+            { category: 'sandwich', name: 'Sandwich mixte', img: 'https://i.postimg.cc/90tnzt3T/15dcd891455be9e21401cb0cb14295f8.jpg' },
+            
+            { category: 'pizza', name: 'Pizza viande hachée', img: 'https://i.postimg.cc/fWfCtfqP/b8b215a0-2128-497a-ba18-4322298039fb.jpg' },
+            { category: 'pizza', name: 'Pizza poulet', img: 'https://i.postimg.cc/65dhJLnv/Pizza-au-poulet-barbecue.jpg' },
+            { category: 'pizza', name: 'Pizza fruit de mer', img: 'https://i.postimg.cc/7LczTfSP/pizza-aux-fruits-de-mer.jpg' },
+            { category: 'pizza', name: 'Pizza 4 saison', img: 'https://i.postimg.cc/DzgXBxVX/4-saisons-decoupe-mosaique-pizza.jpg' },
+            { category: 'pizza', name: 'Pizza margarita', img: 'https://i.postimg.cc/854xkQq2/ed3fcec7-7994-426d-a5e4-a24be5a95afd-pizza-recipe-main-(1).jpg' },
+            { category: 'pizza', name: 'Pizza vegetarian', img: 'https://i.postimg.cc/g2bs7t7M/Vegetarian-Pizza-with-Caramelized-Onions-Mushrooms-Jalapeno-FI.jpg' },
+            { category: 'pizza', name: 'Pizza thon', img: 'https://i.postimg.cc/WzFR5Yy4/pizza-thon-creme-fraiche-500x500.jpg' },
+            
+            { category: 'burger', name: 'Burger poulet', img: 'https://i.postimg.cc/J7S4mkZN/LUMA-rezept-crispy-chicken-burger-007-1.jpg' },
+            { category: 'burger', name: 'Classique burger', img: 'https://i.postimg.cc/13sS5ctG/i91705-hamburger.jpg' },
+            { category: 'burger', name: 'Burger mixte', img: 'https://i.postimg.cc/3wqzpgKP/burger-mixte-boeuf-poulet-pane-double-fromage-cheddar-roquette-mayonnaise-tranches-tomates-frites-44.jpg' },
+            
+            { category: 'special', name: 'Couscous (Vendredi)', img: 'https://i.postimg.cc/Dy5jLq6d/Couscous-530x-2x-1.jpg' }
+        ];
+
+        // ================= INITIALIZE DOM =================
+        const menuGrid = document.getElementById('menu-grid');
+        
+        // Render Cards
+        function renderCards(data) {
+            menuGrid.innerHTML = '';
+            data.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.dataset.category = item.category;
+                card.style.transitionDelay = `${index * 0.05}s`; // Stagger effect
+                
+                card.innerHTML = `
+                    <div class="card-img">
+                        <img src="${item.img}" alt="${item.name}" loading="lazy" onload="this.classList.add('loaded')">
+                    </div>
+                    <div class="card-info">
+                        <h3>${item.name}</h3>
+                    </div>
+                `;
+                menuGrid.appendChild(card);
+                
+                // 3D Tilt Effect on Desktop
+                if (window.innerWidth > 768) {
+                    card.addEventListener('mousemove', handleTilt);
+                    card.addEventListener('mouseleave', resetTilt);
+                }
+            });
+            observeCards();
+        }
+
+        renderCards(menuData);
+
+        // ================= FILTER LOGIC =================
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active button
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Filter logic
+                const filter = btn.dataset.filter;
+                const filteredData = filter === 'all' ? menuData : menuData.filter(item => item.category === filter);
+                
+                // Fade out current, render new
+                const currentCards = document.querySelectorAll('.menu-card');
+                currentCards.forEach(c => c.classList.remove('visible'));
+                
+                setTimeout(() => {
+                    renderCards(filteredData);
+                    // Force reflow
+                    void menuGrid.offsetWidth;
+                    document.querySelectorAll('.menu-card').forEach(c => c.classList.add('visible'));
+                }, 300);
+            });
+        });
+
+        // ================= SCROLL OBSERVER (Reveal) =================
+        function observeCards() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.menu-card').forEach(card => observer.observe(card));
+        }
+
+        // ================= 3D TILT EFFECT =================
+        function handleTilt(e) {
+            const card = this;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -10;
+            const rotateY = ((x - centerX) / centerX) * 10;
+            
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        }
+        function resetTilt() {
+            this.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        }
+
+        // ================= CUSTOM CURSOR =================
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            // Add slight delay for outline
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 150, fill: 'forwards' });
+        });
+
+        // Hover effect for cursor
+        document.querySelectorAll('a, button, .menu-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                cursorOutline.style.backgroundColor = 'rgba(255, 77, 0, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // ================= NAVBAR & SCROLL PROGRESS =================
+        const navbar = document.getElementById('navbar');
+        const scrollProgress = document.getElementById('scroll-progress');
+        const parallaxBg = document.getElementById('parallax-bg');
+
+        window.addEventListener('scroll', () => {
+            // Navbar shrink/solid
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+            
+            // Scroll Progress
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollProgress.style.width = scrolled + '%';
+
+            // Hero Parallax
+            parallaxBg.style.transform = `translateY(${window.scrollY * 0.4}px)`;
+        });
+
+        // ================= MOBILE MENU =================
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const navLinks = document.getElementById('nav-links');
+        
+        mobileBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            mobileBtn.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
+        });
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                mobileBtn.textContent = '☰';
+            });
+        });
+
+        // ================= TYPING EFFECT =================
+        const phrases = ["Délicieux Fast Food", "Des Plats Authentiques", "L'Art Du Goût"];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typeEl = document.getElementById('typewriter');
+
+        function type() {
+            const currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                typeEl.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typeEl.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 50 : 100;
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                typeSpeed = 2000; // Pause at end
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500; // Pause before next word
+            }
+
+            setTimeout(type, typeSpeed);
+        }
+        setTimeout(type, 1500); // Start typing after load
+
+        // ================= BUTTON RIPPLE EFFECT =================
+        const btn = document.getElementById('cta-btn');
+        btn.addEventListener('click', function(e) {
+            let x = e.clientX - e.target.getBoundingClientRect().left;
+            let y = e.clientY - e.target.getBoundingClientRect().top;
+            
+            let ripples = document.createElement('span');
+            ripples.style.left = x + 'px';
+            ripples.style.top = y + 'px';
+            ripples.classList.add('ripple');
+            this.appendChild(ripples);
+            
+            setTimeout(() => { ripples.remove() }, 600);
+        });
+
+    </script>
+</body>
+</html>
